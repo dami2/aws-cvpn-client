@@ -26,6 +26,8 @@
             })
           ];
 
+          # Newer kernel headers already define OVPN netlink attrs; DCO in 2.6.12 clashes.
+          configureFlags = (oldAttrs.configureFlags or []) ++ [ "--disable-dco" ];
           postInstall = (oldAttrs.postInstall or "") + ''
             mv $out/sbin/openvpn $out/sbin/aws-openvpn
           '';
