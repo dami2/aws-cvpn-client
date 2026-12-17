@@ -82,7 +82,8 @@
             --replace "HEAD=head" "HEAD=${pkgs.coreutils}/bin/head" \
             --replace "CAT=cat" "CAT=${pkgs.coreutils}/bin/cat" \
             --replace "RM=rm" "RM=${pkgs.coreutils}/bin/rm" \
-            --replace "MKTEMP=mktemp" "MKTEMP=${pkgs.coreutils}/bin/mktemp"
+            --replace "MKTEMP=mktemp" "MKTEMP=${pkgs.coreutils}/bin/mktemp" \
+            --replace "TEE=tee" "TEE=${pkgs.coreutils}/bin/tee"
         '';
       in
       {

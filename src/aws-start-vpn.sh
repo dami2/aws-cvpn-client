@@ -27,6 +27,7 @@ HEAD=head
 CAT=cat
 RM=rm
 MKTEMP=mktemp
+TEE=tee
 
 # Create temporary directory for intermediate files
 TEMP_DIR=$($MKTEMP -d)
@@ -54,7 +55,7 @@ $SED -i -E 's/remote .*//g' "$OVPN_CONF"
 echo "Getting SAML redirect URL from the AUTH_FAILED response (host: ${SRV}:${PORT})"
 OVPN_OUT=$("$AWS_OPENVPN" --config "$OVPN_CONF" --verb 3 \
      --proto udp --remote "$SRV" "$PORT" \
-     --auth-user-pass <( printf "%s\n%s\n" "N/A" "ACS::35001" ) | $GREP AUTH_FAILED,CRV1)
+     --auth-user-pass <( printf "%s\n%s\n" "N/A" "ACS::35001" ) | $TEE /dev/stderr | $GREP -m1 'AUTH_FAILED,CRV1')
 
 URL=$(echo "$OVPN_OUT" | $GREP -Eo 'https://.+')
 
