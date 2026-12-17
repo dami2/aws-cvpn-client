@@ -28,6 +28,7 @@ CAT=cat
 RM=rm
 MKTEMP=mktemp
 TEE=tee
+DNS_HOOK=aws-cvpn-resolvconf
 
 # Create temporary directory for intermediate files
 TEMP_DIR=$($MKTEMP -d)
@@ -96,4 +97,5 @@ exec "$AWS_OPENVPN" --config "$OVPN_CONF" \
     --verb 3 --auth-nocache --inactive 3600 \
     --proto udp --remote "$SRV" "$PORT" \
     --script-security 2 \
+    --up "$DNS_HOOK" --down "$DNS_HOOK" --up-restart \
     --auth-user-pass <( printf "%s\n%s\n" "N/A" "CRV1::$VPN_SID::$($CAT "$SAML_RESPONSE_FILE")" )

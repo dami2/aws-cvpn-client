@@ -64,6 +64,32 @@
           '';
         };
 
+        vpnDnsHook = pkgs.writeShellScript "aws-cvpn-resolvconf" ''
+          set -e
+          RESOLVCONF=${pkgs.openresolv}/bin/resolvconf
+          DEVICE="$1"
+
+          case "''${script_type:-}" in
+            up)
+              nameservers=()
+              for name in ''${!foreign_option_@}; do
+                value=''${!name}
+                case "$value" in
+                  "dhcp-option DNS "*)
+                    nameservers+=("nameserver ''${value#dhcp-option DNS }")
+                    ;;
+                esac
+              done
+              if [ "''${#nameservers[@]}" -gt 0 ]; then
+                printf '%s\n' "''${nameservers[@]}" | "$RESOLVCONF" -a "$DEVICE"
+              fi
+              ;;
+            down)
+              "$RESOLVCONF" -d "$DEVICE" || true
+              ;;
+          esac
+        '';
+
         awsStartVpn = pkgs.runCommand "aws-start-vpn" { } ''
           mkdir -p $out/bin
           cp ${./src/aws-start-vpn.sh} $out/bin/aws-start-vpn.sh
@@ -84,6 +110,7 @@
             --replace "RM=rm" "RM=${pkgs.coreutils}/bin/rm" \
             --replace "MKTEMP=mktemp" "MKTEMP=${pkgs.coreutils}/bin/mktemp" \
             --replace "TEE=tee" "TEE=${pkgs.coreutils}/bin/tee"
+          substituteInPlace $out/bin/aws-start-vpn.sh --replace "DNS_HOOK=aws-cvpn-resolvconf" "DNS_HOOK=${vpnDnsHook}"
         '';
       in
       {
